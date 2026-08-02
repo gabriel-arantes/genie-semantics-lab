@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {"id": "10000000000000000000000000000001", "question": ["How much engagement did we have in the last 30 days?"]},
+      {"id": "10000000000000000000000000000002", "question": ["How are new readers engaging on mobile?"]},
+      {"id": "10000000000000000000000000000003", "question": ["Which section drove the most engagement in Q3?"]}
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {"identifier": "__FQ__.dim_articles"},
+      {"identifier": "__FQ__.dim_users"},
+      {"identifier": "__FQ__.vw_daily_engagement"},
+      {"identifier": "__FQ__.vw_engagement_enriched"}
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "20000000000000000000000000000001",
+        "question": ["How much engagement did we have in the last 30 days?"],
+        "sql": [
+          "SELECT SUM(qualified_engagements) AS engagement\n",
+          "FROM __FQ__.vw_daily_engagement\n",
+          "WHERE event_date >= date_sub(current_date(), 30)"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000002",
+        "question": ["How many engagement events came from new readers on mobile in the last 60 days?"],
+        "sql": [
+          "SELECT SUM(qualified_engagements) AS engagement\n",
+          "FROM __FQ__.vw_daily_engagement\n",
+          "WHERE user_cohort = 'new'\n",
+          "  AND platform_group = 'mobile'\n",
+          "  AND event_date >= date_sub(current_date(), 60)"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000003",
+        "question": ["How much engagement did we have in Q3?"],
+        "sql": [
+          "SELECT SUM(qualified_engagements) AS engagement\n",
+          "FROM __FQ__.vw_daily_engagement\n",
+          "WHERE fiscal_quarter = 3\n",
+          "  AND fiscal_year = (SELECT MAX(fiscal_year)\n",
+          "                     FROM __FQ__.vw_daily_engagement\n",
+          "                     WHERE fiscal_quarter = 3)"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "id": "30000000000000000000000000000001",
+        "content": [
+          "OFFICIAL BUSINESS DEFINITIONS — always apply these:\n",
+          "1. 'Engagement' ALWAYS means qualified engagement: rows where is_qualified_engagement = TRUE (dwell_seconds >= 30 or event_type in video_start/share/comment), or the qualified_engagements column in vw_daily_engagement. Page views are 'traffic', NEVER 'engagement'.\n",
+          "2. 'New users' / 'new readers' = user_cohort = 'new' (signed up within 30 days of the event). Everyone else is 'returning'.\n",
+          "3. 'Mobile' = platform_group = 'mobile', which includes BOTH mobile_app and amp. Never use platform = 'mobile_app' alone for 'mobile'.\n",
+          "4. The company runs on a FISCAL calendar: the fiscal year starts July 1 and is named for the ending year. 'Q3' with no qualifier means fiscal_quarter = 3 (January-March) of the most recent fiscal year that has data. Only use calendar_quarter if the user explicitly says 'calendar Q3'.\n",
+          "5. Prefer vw_daily_engagement for aggregate questions; use vw_engagement_enriched for event-level or per-article detail.\n"
+        ]
+      }
+    ]
+  }
+}

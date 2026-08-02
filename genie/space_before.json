@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {"id": "10000000000000000000000000000001", "question": ["How much engagement did we have in the last 30 days?"]},
+      {"id": "10000000000000000000000000000002", "question": ["How are new readers engaging on mobile?"]},
+      {"id": "10000000000000000000000000000003", "question": ["Which section drove the most engagement in Q3?"]}
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {"identifier": "__FQ__.dim_articles"},
+      {"identifier": "__FQ__.dim_fiscal_calendar"},
+      {"identifier": "__FQ__.dim_users"},
+      {"identifier": "__FQ__.fact_engagement_events"}
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [],
+    "text_instructions": []
+  }
+}
